@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
+import { isOfficialLink } from "@/lib/official";
 
 // Facts here were checked against TRAI's 2025 SMS header rules, RBI's .bank.in
 // rule and the official e-Challan site. Keep wording cautious: a genuine-looking
-// sign is a good sign, never proof.
+// sign is a good sign, never proof. Links go to official .gov.in sites only
+// (enforced by lib/official.ts).
 const CONTENT = {
   en: {
     title: "How to tell a real message from a fake one",
@@ -39,13 +41,38 @@ const CONTENT = {
       },
     ],
     whereTitle: "Where to check things yourself",
+    whereNote: "Every link below opens an official government website (.gov.in) in a new tab.",
     where: [
-      ["Traffic challan", "echallan.parivahan.gov.in (type your vehicle number yourself)", "https://echallan.parivahan.gov.in"],
-      ["Parcel or courier", "the courier's own app or website; India Post: indiapost.gov.in", "https://www.indiapost.gov.in"],
-      ["Electricity bill", "your electricity company's official app or your printed bill", ""],
-      ["Bank account or KYC", "your bank's app, your branch, or the number printed on your card", ""],
-      ["Report a fraud SMS, call or WhatsApp", "Chakshu on Sanchar Saathi", "https://sancharsaathi.gov.in/sfc/"],
-      ["Lost money", "call 1930 at once and file at cybercrime.gov.in", "https://cybercrime.gov.in"],
+      {
+        what: "Traffic challan",
+        how: "Type your vehicle number yourself on the official e-Challan site.",
+        links: [{ label: "echallan.parivahan.gov.in", href: "https://echallan.parivahan.gov.in" }],
+      },
+      {
+        what: "Parcel or courier",
+        how: "Use the courier's own app or website. For India Post, track it on the official site.",
+        links: [{ label: "indiapost.gov.in", href: "https://www.indiapost.gov.in" }],
+      },
+      {
+        what: "Electricity bill",
+        how: "Use your electricity company's official app or the number on your printed bill.",
+        links: [],
+      },
+      {
+        what: "Bank account or KYC",
+        how: "Use your bank's app, visit your branch, or call the number printed on your card.",
+        links: [],
+      },
+      {
+        what: "Report a fraud SMS, call or WhatsApp",
+        how: "Report it on Chakshu, part of Sanchar Saathi.",
+        links: [{ label: "sancharsaathi.gov.in", href: "https://sancharsaathi.gov.in/sfc/" }],
+      },
+      {
+        what: "Lost money",
+        how: "Call 1930 at once, then file a complaint online.",
+        links: [{ label: "Call 1930", href: "tel:1930" }, { label: "cybercrime.gov.in", href: "https://cybercrime.gov.in" }],
+      },
     ],
     rulesTitle: "Rules that are always true",
     rules: [
@@ -89,13 +116,38 @@ const CONTENT = {
       },
     ],
     whereTitle: "खुद कहाँ जांचें",
+    whereNote: "नीचे का हर लिंक नए टैब में एक आधिकारिक सरकारी वेबसाइट (.gov.in) खोलता है।",
     where: [
-      ["ट्रैफिक चालान", "echallan.parivahan.gov.in (गाड़ी का नंबर खुद डालें)", "https://echallan.parivahan.gov.in"],
-      ["पार्सल या कूरियर", "कूरियर का अपना ऐप या वेबसाइट; इंडिया पोस्ट: indiapost.gov.in", "https://www.indiapost.gov.in"],
-      ["बिजली का बिल", "बिजली कंपनी का आधिकारिक ऐप या छपा हुआ बिल", ""],
-      ["बैंक खाता या KYC", "बैंक का ऐप, आपकी ब्रांच, या कार्ड पर छपा नंबर", ""],
-      ["धोखे वाला SMS, कॉल या WhatsApp रिपोर्ट करें", "संचार साथी पर चक्षु", "https://sancharsaathi.gov.in/sfc/"],
-      ["पैसे चले गए", "तुरंत 1930 पर कॉल करें और cybercrime.gov.in पर शिकायत करें", "https://cybercrime.gov.in"],
+      {
+        what: "ट्रैफिक चालान",
+        how: "आधिकारिक e-Challan साइट पर गाड़ी का नंबर खुद डालें।",
+        links: [{ label: "echallan.parivahan.gov.in", href: "https://echallan.parivahan.gov.in" }],
+      },
+      {
+        what: "पार्सल या कूरियर",
+        how: "कूरियर का अपना ऐप या वेबसाइट इस्तेमाल करें। इंडिया पोस्ट का पार्सल आधिकारिक साइट पर ट्रैक करें।",
+        links: [{ label: "indiapost.gov.in", href: "https://www.indiapost.gov.in" }],
+      },
+      {
+        what: "बिजली का बिल",
+        how: "बिजली कंपनी का आधिकारिक ऐप या छपे हुए बिल पर दिया नंबर इस्तेमाल करें।",
+        links: [],
+      },
+      {
+        what: "बैंक खाता या KYC",
+        how: "बैंक का ऐप इस्तेमाल करें, अपनी ब्रांच जाएं, या कार्ड पर छपे नंबर पर कॉल करें।",
+        links: [],
+      },
+      {
+        what: "धोखे वाला SMS, कॉल या WhatsApp रिपोर्ट करें",
+        how: "संचार साथी के चक्षु पर रिपोर्ट करें।",
+        links: [{ label: "sancharsaathi.gov.in", href: "https://sancharsaathi.gov.in/sfc/" }],
+      },
+      {
+        what: "पैसे चले गए",
+        how: "तुरंत 1930 पर कॉल करें, फिर ऑनलाइन शिकायत दर्ज करें।",
+        links: [{ label: "1930 पर कॉल करें", href: "tel:1930" }, { label: "cybercrime.gov.in", href: "https://cybercrime.gov.in" }],
+      },
     ],
     rulesTitle: "ये बातें हमेशा सच हैं",
     rules: [
@@ -128,17 +180,31 @@ export default function GuidePage() {
       ))}
       <section>
         <h2>{c.whereTitle}</h2>
+        <p className="muted">{c.whereNote}</p>
         <dl className="where-list">
-          {c.where.map(([what, where, href]) => (
-            <div key={what}>
-              <dt>{what}</dt>
+          {c.where.map((w) => (
+            <div key={w.what}>
+              <dt>{w.what}</dt>
               <dd>
-                {href ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer">
-                    {where}
-                  </a>
-                ) : (
-                  where
+                {w.how}
+                {w.links.length > 0 && (
+                  <span className="official-links">
+                    {w.links.map((l) => {
+                      const call = l.href.startsWith("tel:");
+                      // Only official .gov.in / .nic.in sites and the 1930 helpline become links.
+                      if (!isOfficialLink(l.href)) return <span key={l.href}>{l.label}</span>;
+                      return call ? (
+                        <a key={l.href} href={l.href} className="official-link call">
+                          {l.label}
+                        </a>
+                      ) : (
+                        <a key={l.href} href={l.href} className="official-link" target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                      );
+                    })}
+                  </span>
                 )}
               </dd>
             </div>

@@ -865,6 +865,39 @@ label.chip {
   margin: 0.15rem 0 0;
   overflow-wrap: anywhere;
 }
+.how-steps {
+  padding-left: 1.4rem;
+}
+.how-steps li {
+  margin-bottom: 0.6rem;
+  line-height: 1.55;
+}
+.official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+/* Big, obvious tap targets for the official sites and the 1930 helpline */
+.official-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--focus);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.official-link:hover {
+  text-decoration: underline;
+}
+.official-link.call {
+  background: var(--stamp-red);
+  border-color: var(--stamp-red);
+  color: var(--sheet); /* white on red in light mode, dark on light red in dark mode */
+}
 .guide .rules {
   background: var(--sheet);
   border-left: 6px solid var(--stamp-red);
@@ -904,6 +937,44 @@ label.chip {
   margin-top: 2rem;
   padding: 1.25rem 0 2rem;
   font-size: 0.95rem;
+}
+/* "Built by Apurva Raj · How it works · GitHub · Privacy" */
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.footer-credit {
+  margin: 0;
+  flex-basis: 100%; /* own line on phones */
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer .sep {
+  margin: 0 0.6rem;
+  opacity: 0.5;
+  font-weight: 400;
+}
+.sep-wide {
+  display: none;
+}
+@media (min-width: 640px) {
+  .footer-credit {
+    flex-basis: auto;
+  }
+  .sep-wide {
+    display: inline;
+  }
 }
 
 @media (min-width: 640px) {

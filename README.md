@@ -4,7 +4,7 @@ A free scam-message investigator for India. Paste a suspicious SMS, WhatsApp mes
 
 Built for the people who receive these messages every day and can least tell them apart: parents, older relatives and first-time smartphone users. English, Hindi and Hinglish messages work, and the whole interface switches to Hindi with one tap.
 
-**Live demo:** https://scamsach.vercel.app · **API health:** https://scamsach-api.onrender.com/health · **Privacy:** https://scamsach.vercel.app/privacy
+**Live demo:** https://scamsach.vercel.app · **API health:** https://scamsach-api.onrender.com/health · **Privacy:** https://scamsach.vercel.app/privacy · **About:** https://scamsach.vercel.app/about
 
 ---
 
@@ -106,7 +106,7 @@ Before tuning, dev scam recall was 83%; tuning on the dev set did not change the
 
 ## Testing and CI
 
-- `pytest` — 76 tests: masking, extraction, lookalikes, every scam pattern, scoring/combination policy, SSRF protection, threat-intel clients (mocked with `respx`), LLM fallback and model retirement, end-to-end agent runs including prompt injection, and API behaviour (streaming, caching, validation, rate limits, CORS, auth).
+- `pytest` — 77 tests: masking, extraction, lookalikes, every scam pattern, scoring/combination policy, SSRF protection, threat-intel clients (mocked with `respx`), LLM fallback and model retirement, end-to-end agent runs including prompt injection, and API behaviour (streaming, caching, validation, rate limits, CORS, auth).
 - GitHub Actions on every push: lint (ruff), tests, the offline eval gate (fails below 90% scam recall or above 10% false positives), Docker build + container smoke test, frontend typecheck + production build, and a gitleaks secret scan.
 
 ## Run it locally (Windows PowerShell)
@@ -158,6 +158,7 @@ backend/
 frontend/       Next.js app (app/, components/, lib/)
 supabase/       schema.sql
 docs/           TEST_PLAN.md (definition of done)
+BUILD_LOG.md    how AI was used to build this, and where its output was checked or corrected
 .github/        CI and keep-alive workflows
 ```
 

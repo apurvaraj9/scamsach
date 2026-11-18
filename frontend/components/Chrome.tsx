@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useApp } from "@/lib/app-context";
 import { authEnabled } from "@/lib/supabase";
 import { START_OVER_EVENT } from "@/lib/events";
+import { PROJECT_REPO } from "@/lib/official";
 
 export function Header() {
   const { t, lang, setLang, session, login, logout } = useApp();
@@ -85,11 +86,28 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
+        {/* Credit on its own line on phones; one line on wider screens. */}
+        <div className="footer-meta">
+          <p className="footer-credit">{t.builtBy}</p>
+          <span className="sep sep-wide" aria-hidden="true">
+            ·
+          </span>
+          <nav className="footer-links" aria-label={t.footerNav}>
+            <Link href="/about">{t.howItWorks}</Link>
+            <span className="sep" aria-hidden="true">
+              ·
+            </span>
+            <a href={PROJECT_REPO} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <span className="sep" aria-hidden="true">
+              ·
+            </span>
+            <Link href="/privacy">{t.privacyLink}</Link>
+          </nav>
+        </div>
         <p>{t.footer}</p>
-        <p className="muted">
-          {t.sbAttribution}{" "}
-          <Link href="/privacy">{t.privacyLink}</Link>
-        </p>
+        <p className="muted">{t.sbAttribution}</p>
       </div>
     </footer>
   );
