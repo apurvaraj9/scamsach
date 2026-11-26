@@ -1,8 +1,9 @@
 name: Keep-alive
 
-# Free tiers sleep or pause when unused. Once a day this wakes the backend and
-# makes it touch the database, so Supabase never hits its 7-day inactivity pause.
-# (A free cron-job.org job pings /health every 10 minutes to keep Render awake.)
+# Supabase's free project pauses after 7 days without activity. Once a day this
+# calls the backend's /health/deep, which touches the database and purges old
+# cache rows. No frequent pinging: the backend runs on Vercel, which has no
+# monthly hours pool to protect and wakes in seconds.
 on:
   schedule:
     - cron: "17 3 * * *" # 03:17 UTC = 08:47 IST

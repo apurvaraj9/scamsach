@@ -4,7 +4,7 @@ A free scam-message investigator for India. Paste a suspicious SMS, WhatsApp mes
 
 Built for the people who receive these messages every day and can least tell them apart: parents, older relatives and first-time smartphone users. English, Hindi and Hinglish messages work, and the whole interface switches to Hindi with one tap.
 
-**Live demo:** https://scamsach.vercel.app · **API health:** https://scamsach-api.onrender.com/health · **Privacy:** https://scamsach.vercel.app/privacy · **About:** https://scamsach.vercel.app/about
+**Live demo:** https://scamsach.vercel.app · **API health:** https://scamsach-api.vercel.app/health · **Privacy:** https://scamsach.vercel.app/privacy · **About:** https://scamsach.vercel.app/about
 
 ---
 
@@ -26,16 +26,18 @@ Built for the people who receive these messages every day and can least tell the
 ```mermaid
 flowchart LR
   U["User's phone / browser"] -->|"HTTPS"| FE["Next.js + TypeScript<br/>Vercel (free)"]
-  FE -->|"POST /api/investigate<br/>Server-Sent Events"| BE["FastAPI + LangGraph agent<br/>Docker on Render (free)"]
+  FE -->|"POST /api/investigate<br/>Server-Sent Events"| BE["FastAPI + LangGraph agent<br/>Vercel Function, Mumbai (free)"]
   FE -->|"Google login (PKCE)"| SBA["Supabase Auth"]
   BE -->|"masked text only"| LLM["Gemini Flash-Lite<br/>(fallback: Groq)"]
   BE --> TI["Threat intel:<br/>Safe Browsing · URLhaus · VirusTotal · RDAP"]
   BE -->|"secret key, server-side only"| DB[("Supabase Postgres<br/>cases · follow-ups · cache<br/>Row Level Security")]
   BE -->|"masked traces"| LF["Langfuse"]
-  CRON["cron-job.org + GitHub Actions<br/>keep-alive"] --> BE
+  CRON["GitHub Actions<br/>daily keep-alive"] --> BE
 ```
 
-**Why this split:** the browser never holds an API key. It talks to our backend (and to Supabase only to log in). Every third-party key lives in the backend's environment on Render. The frontend is static-first on Vercel's CDN; the agent needs long-running streaming requests, which a container handles better than 10-second serverless functions.
+**Why this split:** the browser never holds an API key. It talks to our backend (and to Supabase only to log in). Every third-party key lives in the backend's environment variables, never in the website. Both halves run on Vercel's free Hobby plan as separate projects: the website is static-first on Vercel's CDN, and the backend is a Python function (FastAPI, streaming, up to 5 minutes per request) in the Mumbai region. The agent spends almost all its time waiting for AI and threat-intel APIs, and waiting does not count as active CPU time, so it fits comfortably in the free allowance. The same backend also ships as a Docker image (tested in CI), so it can move to any container host.
+
+**Why not Render any more:** the backend first ran on Render's free plan, kept awake by a ping every 10 minutes. Render's 750 free hours a month are shared by every free service in a workspace, and a second project in the same workspace was kept awake the same way, so the hours ran out in late November and Render suspended all its free services until the next month. Serverless has no monthly hours pool and no long sleep, so no keep-awake ping is needed at all.
 
 ## Agent design (LangGraph)
 
@@ -80,9 +82,9 @@ flowchart TD
 - **Never contact the scam site.** Short links are expanded by asking only known shortener services for their redirect header (HEAD, no body read). Many scam links carry a per-victim tracking ID; visiting them would tell the scammer the victim engaged. Every hop is also SSRF-checked (http/https only, ports 80/443, public IPs only).
 - **PII masking before the LLM.** On Google's free tier, prompts may be used to improve Google products and can be read by human reviewers, so masking is a requirement, not a nice extra. The masker also runs as the Langfuse `mask` hook, so traces are masked even if a raw string slips through. The database stores only the masked message; the original text stays in the user's browser (it is used only to fill in the ready-made report).
 - **Lookalike characters are normalised first.** NFKC folds tricks like **𝐒𝐁𝐈** (mathematical bold) and full-width letters into plain SBI, and zero-width spaces are stripped, while the joiners Hindi needs are kept.
-- **Free-quota engineering:** per-IP limits for anonymous users (5/hour; repeats of a recently checked message are free because they cost no API calls), an `ADMIN_EMAILS` setting so the owner can test from any device after logging in, per-user daily limits, a global hourly ceiling, per-provider LLM budgets kept below the free limits, a VirusTotal token bucket (4/min, 450/day), result caching (memory + Postgres, keyed by an HMAC of the message), and automatic LLM fallback Gemini → Groq → rules-only.
+- **Free-quota engineering:** per-IP limits for anonymous users (5/hour; repeats of a recently checked message are free because they cost no API calls), an `ADMIN_EMAILS` setting so the owner can test from any device after logging in, per-user daily limits, a global hourly ceiling, per-provider LLM budgets kept below the free limits, a VirusTotal token bucket (4/min, 450/day), result caching (memory + Postgres, keyed by an HMAC of the message), and automatic LLM fallback Gemini → Groq → rules-only. The counters live in memory, so on Vercel each function instance counts separately (one or two instances at this traffic); if a limit were ever bypassed, the free upstream APIs simply refuse further calls rather than bill, so the worst case is "busy", never a cost. On Vercel the visitor's IP is read from `X-Real-IP`, which Vercel overwrites, so it cannot be spoofed.
 - **Model names are configuration, not code.** Providers retire model names often; the client tries each configured model in order and remembers which one works. `python -m scripts.check_setup` lists the models your key can actually use.
-- **Built to survive weeks unattended:** the website pings the backend on load and shows a friendly *"Waking up the checker…"* banner while a sleeping free instance boots; cron-job.org pings `/health` every 10 minutes; a daily GitHub Action hits `/health/deep`, which touches Supabase so the free project never reaches its 7-day inactivity pause, and purges old cache rows.
+- **Built to survive weeks unattended:** the website pings the backend on load and shows a friendly *"Waking up the checker…"* banner if it is slow to answer; a daily GitHub Action hits `/health/deep`, which touches Supabase so the free project never reaches its 7-day inactivity pause, and purges old cache rows.
 - **Secrets can't be committed:** `.env` files are git-ignored everywhere, only `.env.example` files are tracked, CI runs a gitleaks secret scan on every push, and the Safe Browsing key is sent in a header (not the URL) so it can never appear in logs.
 - **Accessibility for older users:** 19px base text, 44px+ touch targets, high contrast, keyboard focus styles, reduced-motion support, a one-tap Hindi switch, and the verdict shown first with the investigation log below it.
 
@@ -106,7 +108,7 @@ Before tuning, dev scam recall was 83%; tuning on the dev set did not change the
 
 ## Testing and CI
 
-- `pytest` — 77 tests: masking, extraction, lookalikes, every scam pattern, scoring/combination policy, SSRF protection, threat-intel clients (mocked with `respx`), LLM fallback and model retirement, end-to-end agent runs including prompt injection, and API behaviour (streaming, caching, validation, rate limits, CORS, auth).
+- `pytest` — 79 tests: masking, extraction, lookalikes, every scam pattern, scoring/combination policy, SSRF protection, threat-intel clients (mocked with `respx`), LLM fallback and model retirement, end-to-end agent runs including prompt injection, and API behaviour (streaming, caching, validation, rate limits, CORS, auth).
 - GitHub Actions on every push: lint (ruff), tests, the offline eval gate (fails below 90% scam recall or above 10% false positives), Docker build + container smoke test, frontend typecheck + production build, and a gitleaks secret scan.
 
 ## Run it locally (Windows PowerShell)
@@ -136,10 +138,10 @@ Check which integrations work: `python -m scripts.check_setup` (prints OK/MISSIN
 
 | Piece | Service | Notes |
 |---|---|---|
-| Backend | Render free web service (Docker) | `render.yaml` blueprint; sleeps after 15 min idle |
+| Backend | Vercel Hobby, second project with Root Directory `backend` | `backend/vercel.json` sets the Mumbai region (`bom1`) and a 120 s limit; dependencies come from `backend/pyproject.toml` (kept identical to `requirements.txt` by a test). Set the variables from `backend/.env.example`, with `ENVIRONMENT=production`. The `Dockerfile` still works on any container host |
 | Frontend | Vercel Hobby | set `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
 | Database + login | Supabase free | run `supabase/schema.sql`; enable Google provider |
-| Keep-alive | cron-job.org + GitHub Actions | set repo variable `BACKEND_URL`; in cron-job.org add headers `User-Agent: scamsach-keepalive` and `Accept: application/json` (otherwise Render answers a sleeping service with a large browser loading page and the job fails with "output too large") |
+| Keep-alive | GitHub Actions, once a day | set repo variable `BACKEND_URL`; keeps Supabase's free project from pausing. No frequent pinging is needed on Vercel |
 | Tracing | Langfuse Cloud Hobby | optional |
 
 ## Project structure

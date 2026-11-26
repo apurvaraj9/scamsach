@@ -2,6 +2,18 @@
 name = "scamsach-backend"
 version = "1.0.0"
 requires-python = ">=3.11"
+# Keep identical to requirements.txt (Vercel installs from here, Docker from
+# requirements.txt; tests/test_packaging.py fails if they drift apart).
+dependencies = [
+    "fastapi==0.159.1",
+    "uvicorn==0.54.0",
+    "httpx==0.28.1",
+    "langgraph==1.2.16",
+    "langfuse==5.0.4",
+    "pydantic-settings==2.16.1",
+    "tldextract==5.4.0",
+    "cachetools==7.2.4",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

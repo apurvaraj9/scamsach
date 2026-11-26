@@ -6,7 +6,7 @@ import { useApp } from "@/lib/app-context";
 // Keep this page in step with the code: backend/app/security/masking.py (what is
 // hidden), services/store.py + supabase/schema.sql (what is kept) and main.py
 // (rate limiting by IP in memory only). Plain words, no legal jargon.
-const UPDATED = "25 October 2026";
+const UPDATED = "26 November 2026";
 const ISSUES = "https://github.com/apurvaraj9/scamsach/issues";
 
 const CONTENT = {
@@ -30,7 +30,7 @@ const CONTENT = {
           "Not logged in: your check is not saved to any account. A masked copy of the result is kept for up to 2 days so that the same message gets an instant answer. It is filed under a scrambled code, not under your name or IP address.",
           "Logged in with Google: we keep your Google email address and name (for login), and your checks (the masked message and the result) and follow-up questions, until you delete them. \"Delete all my data\" on My past checks removes them straight away.",
           "Feedback: we keep your rating and your comment (masked). We keep the masked message only if you tick \"share this message\".",
-          "Your IP address is used only in the server's memory, to limit how many checks one connection can make. It is not saved in our database. The server's technical logs on Render record things like IP address and which page was requested, but not your message.",
+          "Your IP address is used only in the server's memory, to limit how many checks one connection can make. It is not saved in our database. The server's technical logs on Vercel record things like IP address and which page was requested, but not your message.",
           "To find and fix mistakes, the agent's steps are recorded in Langfuse using the masked text only.",
           "Your login session is kept in your own browser so that you stay logged in.",
         ],
@@ -38,7 +38,7 @@ const CONTENT = {
       {
         h: "Services ScamSach uses",
         items: [
-          "Supabase (database and Google login), Render (server), Vercel (website).",
+          "Supabase (database and Google login), Vercel (website and server).",
           "Google Gemini and Groq (AI). Google Safe Browsing, VirusTotal and URLhaus (link checks). Langfuse (recording the agent's steps).",
         ],
       },
@@ -74,7 +74,7 @@ const CONTENT = {
           "लॉग इन नहीं हैं: आपकी जांच किसी खाते में सेव नहीं होती। नतीजे की एक छुपाई हुई कॉपी ज़्यादा से ज़्यादा 2 दिन रखी जाती है, ताकि वही संदेश दोबारा आने पर तुरंत जवाब मिले। यह एक बदले हुए कोड के नाम से रखी जाती है, आपके नाम या IP पते से नहीं।",
           "Google से लॉग इन हैं: हम आपका Google ईमेल और नाम (लॉग इन के लिए), और आपकी जांचें (छुपाया हुआ संदेश और नतीजा) व आगे पूछे गए सवाल तब तक रखते हैं जब तक आप उन्हें मिटा न दें। \"मेरी पिछली जांचें\" पेज पर \"मेरा सारा डेटा मिटाएं\" से सब तुरंत मिट जाता है।",
           "फ़ीडबैक: हम आपकी रेटिंग और आपकी टिप्पणी (छुपाकर) रखते हैं। छुपाया हुआ संदेश तभी रखते हैं जब आप \"यह संदेश साझा करें\" पर टिक करें।",
-          "आपका IP पता सिर्फ़ सर्वर की मेमोरी में इस्तेमाल होता है, ताकि एक कनेक्शन से गिनी-चुनी जांचें ही हों। यह हमारे डेटाबेस में सेव नहीं होता। Render पर सर्वर के तकनीकी लॉग में IP पता और कौन-सा पेज मांगा गया जैसी बातें दर्ज होती हैं, आपका संदेश नहीं।",
+          "आपका IP पता सिर्फ़ सर्वर की मेमोरी में इस्तेमाल होता है, ताकि एक कनेक्शन से गिनी-चुनी जांचें ही हों। यह हमारे डेटाबेस में सेव नहीं होता। Vercel पर सर्वर के तकनीकी लॉग में IP पता और कौन-सा पेज मांगा गया जैसी बातें दर्ज होती हैं, आपका संदेश नहीं।",
           "गलतियां ढूंढकर ठीक करने के लिए, एजेंट के कदम Langfuse में सिर्फ़ छुपाए हुए टेक्स्ट के साथ दर्ज होते हैं।",
           "आपका लॉग इन आपके अपने ब्राउज़र में रहता है, ताकि आप लॉग इन बने रहें।",
         ],
@@ -82,7 +82,7 @@ const CONTENT = {
       {
         h: "ScamSach कौन-सी सेवाएं इस्तेमाल करता है",
         items: [
-          "Supabase (डेटाबेस और Google लॉग इन), Render (सर्वर), Vercel (वेबसाइट)।",
+          "Supabase (डेटाबेस और Google लॉग इन), Vercel (वेबसाइट और सर्वर)।",
           "Google Gemini और Groq (AI)। Google Safe Browsing, VirusTotal और URLhaus (लिंक की जांच)। Langfuse (एजेंट के कदम दर्ज करना)।",
         ],
       },

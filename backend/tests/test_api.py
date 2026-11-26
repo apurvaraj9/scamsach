@@ -120,3 +120,21 @@ def test_feedback_validation_and_masking(monkeypatch):
 def test_supabase_rest_endpoint_is_accepted(settings_env):
     s = settings_env(supabase_url="https://abcd.supabase.co/rest/v1/")
     assert s.supabase_url == "https://abcd.supabase.co"
+
+
+def _request(headers: dict[str, str]):
+    from starlette.requests import Request
+
+    raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+    return Request({"type": "http", "headers": raw, "client": ("10.0.0.1", 1234)})
+
+
+def test_client_ip_on_vercel_ignores_spoofed_headers(monkeypatch):
+    from app.security.ratelimit import client_ip
+
+    monkeypatch.setenv("VERCEL", "1")
+    # A visitor can send CF-Connecting-IP themselves; on Vercel only X-Real-IP is trusted.
+    assert client_ip(_request({"cf-connecting-ip": "1.1.1.1", "x-real-ip": "203.0.113.7"})) == "203.0.113.7"
+    assert client_ip(_request({"cf-connecting-ip": "1.1.1.1"})) == "10.0.0.1"
+    monkeypatch.delenv("VERCEL")
+    assert client_ip(_request({"cf-connecting-ip": "1.1.1.1"})) == "1.1.1.1"
